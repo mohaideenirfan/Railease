@@ -1,0 +1,939 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import 'leaflet/dist/leaflet.css';
+
+:root, [data-theme="dark"] {
+  /* Premium Dark Theme Palette */
+  --bg-primary: #090B10;
+  --bg-secondary: #11141A;
+  --bg-navbar: #141822;
+  --bg-card: #1A202C;
+  --bg-card-hover: #222938;
+  --bg-card-elevated: #222938;
+  --border-color: #334155;
+  --border-focus: #38bdf8;
+  
+  --silver-primary: #C7CDD6;
+  --silver-bright: #E8ECF2;
+  --silver-muted: #94A3B8;
+  --primary: #D5DAE2;
+  --primary-hover: #FFFFFF;
+  --primary-text: #101318;
+  --primary-light: rgba(199, 205, 214, 0.12);
+  
+  --accent-cyan: #38bdf8;
+  --accent-silver: #E8ECF2;
+  --accent-teal: #22C55E;
+  --accent-emerald: #22C55E;
+  --accent-amber: #F59E0B;
+  --accent-rose: #EF4444;
+  
+  --text-main: #F8FAFC;
+  --text-muted: #94A3B8;
+  --text-dim: #64748B;
+  
+  --input-bg: #11141A;
+  --input-border: #334155;
+  --input-text: #F8FAFC;
+  --input-placeholder: #64748B;
+  
+  --dropdown-bg: #161C26;
+  --dropdown-border: #334155;
+  --dropdown-hover: rgba(56, 189, 248, 0.14);
+  --dropdown-header-bg: rgba(56, 189, 248, 0.08);
+  --dropdown-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+  
+  --calendar-icon-filter: invert(1);
+  --color-scheme: dark;
+  
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.65);
+  --shadow-glow: 0 0 25px rgba(232, 236, 242, 0.15);
+
+  --font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+}
+
+[data-theme="light"] {
+  /* Crisp Modern Light Theme Palette */
+  --bg-primary: #F1F5F9;
+  --bg-secondary: #E2E8F0;
+  --bg-navbar: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F8FAFC;
+  --bg-card-elevated: #FFFFFF;
+  --border-color: #CBD5E1;
+  --border-focus: #0284C7;
+  
+  --silver-primary: #475569;
+  --silver-bright: #0F172A;
+  --silver-muted: #64748B;
+  --primary: #0F172A;
+  --primary-hover: #1E293B;
+  --primary-text: #FFFFFF;
+  --primary-light: rgba(15, 23, 42, 0.08);
+  
+  --accent-cyan: #0284C7;
+  --accent-silver: #334155;
+  --accent-teal: #16A34A;
+  --accent-emerald: #16A34A;
+  --accent-amber: #D97706;
+  --accent-rose: #DC2626;
+  
+  --text-main: #0F172A;
+  --text-muted: #475569;
+  --text-dim: #94A3B8;
+  
+  --input-bg: #FFFFFF;
+  --input-border: #CBD5E1;
+  --input-text: #0F172A;
+  --input-placeholder: #94A3B8;
+  
+  --dropdown-bg: #FFFFFF;
+  --dropdown-border: #CBD5E1;
+  --dropdown-hover: rgba(2, 132, 199, 0.1);
+  --dropdown-header-bg: #F8FAFC;
+  --dropdown-shadow: 0 16px 40px rgba(15, 23, 42, 0.15);
+  
+  --calendar-icon-filter: invert(0);
+  --color-scheme: light;
+  
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-glow: 0 0 25px rgba(2, 132, 199, 0.15);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  font-family: var(--font-family);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: #343B46;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C7CDD6;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+/* Layout Utilities */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+}
+
+.main-content {
+  flex: 1;
+  padding-bottom: 3rem;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* Glassmorphism Luxury Card */
+.glass-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(199, 205, 214, 0.4);
+}
+
+.glass-card-interactive:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-glow), var(--shadow-md);
+  border-color: var(--silver-bright);
+}
+
+/* Typography & Headings */
+h1, h2, h3, h4 {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #FFFFFF 0%, #E8ECF2 50%, #C7CDD6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] .gradient-text {
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gradient-text-gold {
+  background: linear-gradient(135deg, #FFFFFF 0%, #D5DAE2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] .gradient-text-gold {
+  background: linear-gradient(135deg, #0F172A 0%, #0284C7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-gradient-text {
+  background: linear-gradient(135deg, #FFFFFF 0%, #E8ECF2 50%, #C7CDD6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] .hero-gradient-text {
+  background: linear-gradient(135deg, #0284C7 0%, #2563EB 50%, #1D4ED8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Popular Railway Corridor Cards */
+.corridor-card {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  cursor: pointer;
+}
+
+[data-theme="light"] .corridor-card {
+  background-color: #FFFFFF;
+  color: #111827;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="dark"] .corridor-card {
+  background-color: #161C26;
+  color: #F8FAFC;
+  border: 1px solid #334155;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.corridor-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  border-color: var(--accent-cyan);
+}
+
+[data-theme="dark"] .corridor-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+  border-color: #38BDF8;
+}
+
+.corridor-card h3,
+.corridor-card .train-name,
+.corridor-card .route-name {
+  color: var(--text-main);
+  opacity: 1;
+}
+
+[data-theme="light"] .corridor-card h3,
+[data-theme="light"] .corridor-card .train-name,
+[data-theme="light"] .corridor-card .route-name {
+  color: #111827;
+}
+
+[data-theme="dark"] .corridor-card h3,
+[data-theme="dark"] .corridor-card .train-name,
+[data-theme="dark"] .corridor-card .route-name {
+  color: #F8FAFC;
+}
+
+.corridor-card .corridor-price {
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--text-main);
+}
+
+[data-theme="light"] .corridor-card .corridor-price {
+  color: #111827;
+}
+
+[data-theme="dark"] .corridor-card .corridor-price {
+  color: #FFFFFF;
+}
+
+.corridor-card p,
+.corridor-card .duration {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+[data-theme="light"] .corridor-card p,
+[data-theme="light"] .corridor-card .duration {
+  color: #64748B;
+}
+
+[data-theme="dark"] .corridor-card p,
+[data-theme="dark"] .corridor-card .duration {
+  color: #CBD5E1;
+}
+
+.corridor-card .train-badge {
+  color: var(--text-main);
+  background-color: var(--primary-light);
+  border: 1px solid var(--border-color);
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+}
+
+[data-theme="light"] .corridor-card .train-badge {
+  color: #1E293B;
+  background-color: #F1F5F9;
+  border: 1px solid #CBD5E1;
+}
+
+[data-theme="dark"] .corridor-card .train-badge {
+  color: #E2E8F0;
+  background-color: rgba(56, 189, 248, 0.12);
+  border: 1px solid #334155;
+}
+
+/* Buttons with Black & Silver Aesthetic */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #E8ECF2 0%, #D5DAE2 50%, #B8C0CC 100%);
+  color: #101318;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 14px rgba(213, 218, 226, 0.2);
+}
+
+.btn-primary:hover {
+  background: #FFFFFF;
+  color: #101318;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.28);
+}
+
+[data-theme="light"] .btn-primary {
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+  color: #FFFFFF;
+  border: 1px solid #0F172A;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+}
+
+[data-theme="light"] .btn-primary:hover {
+  background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-main);
+  border-color: var(--border-focus);
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.3);
+}
+
+.btn-accent:hover {
+  background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
+}
+
+.btn-danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: #EF4444;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.btn-danger:hover {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: #EF4444;
+}
+
+.btn-sm {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+  border-radius: var(--radius-sm);
+}
+
+.btn-lg {
+  padding: 1rem 2rem;
+  font-size: 1.1rem;
+  border-radius: var(--radius-md);
+}
+
+/* Badges & Status */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-silver {
+  background: rgba(199, 205, 214, 0.15);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+}
+
+.badge-success {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22C55E;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.badge-warning {
+  background: rgba(245, 158, 11, 0.15);
+  color: #F59E0B;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.badge-danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: #EF4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.badge-info {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+/* Forms & Inputs */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  color: var(--input-text);
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+}
+
+.form-input::placeholder {
+  color: var(--input-placeholder);
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+}
+
+/* Date Picker Calendar Icon - Invert in dark theme, standard in light theme */
+input[type="date"] {
+  color-scheme: var(--color-scheme);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: var(--calendar-icon-filter);
+  opacity: 0.95;
+  padding: 4px;
+  border-radius: 4px;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+/* Modals */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(9, 11, 16, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.modal-content {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  max-width: 650px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-md);
+  animation: modalScale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalScale {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Toast Notification */
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: #1B2029;
+  color: #FFFFFF;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(50px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Train Background Parallax Animations */
+.train-travel-track {
+  position: absolute;
+  bottom: 56px;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  animation: trainTravel 22s linear infinite;
+  will-change: transform;
+  z-index: 1;
+}
+
+@keyframes trainTravel {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(110vw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .train-travel-track {
+    animation: none;
+    transform: translateX(20vw);
+  }
+}
+
+.modern-silver-train {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 48px;
+}
+
+.train-car {
+  position: relative;
+  height: 42px;
+  background: linear-gradient(180deg, #E8ECF2 0%, #D5DAE2 40%, #8E98A5 85%, #343B46 100%);
+  border-radius: 4px 4px 1px 1px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+  border-top: 1px solid #FFFFFF;
+}
+
+.passenger-coach {
+  width: 140px;
+}
+
+.locomotive-head {
+  width: 155px;
+  border-radius: 4px 28px 2px 2px;
+  order: 2; /* Engine pulls train forward */
+}
+
+.locomotive-tail {
+  order: 0;
+}
+
+.coach-windows {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px 0 10px;
+}
+
+.coach-windows .window {
+  width: 12px;
+  height: 10px;
+  background: #FEF3C7;
+  border-radius: 2px;
+  box-shadow: 0 0 8px rgba(254, 243, 199, 0.85);
+  border: 1px solid #78350F;
+}
+
+.locomotive-glass {
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  width: 40px;
+  height: 12px;
+  background: #090B10;
+  border-radius: 1px 12px 2px 1px;
+  border: 1px solid #929BA8;
+  box-shadow: inset 0 0 4px rgba(255, 255, 255, 0.3);
+}
+
+.train-headlight-beam {
+  position: absolute;
+  top: 14px;
+  right: -240px;
+  width: 240px;
+  height: 38px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 236, 242, 0.4) 40%, transparent 100%);
+  clip-path: polygon(0% 40%, 100% 0%, 100% 100%, 0% 60%);
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+.coach-stripe-accent {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: #343B46;
+  border-top: 1px solid #C7CDD6;
+}
+
+.silver-metallic-shine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.8) 50%, transparent 100%);
+}
+
+.rear-red-lights {
+  position: absolute;
+  bottom: 10px;
+  left: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #EF4444;
+  box-shadow: 0 0 8px #EF4444;
+}
+
+.train-wheels {
+  position: absolute;
+  bottom: -6px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.train-wheels .wheel {
+  width: 8px;
+  height: 8px;
+  background: #1B2029;
+  border-radius: 50%;
+  border: 2px solid #929BA8;
+}
+
+/* Light Theme Livery for High-Speed Passenger Train Animation */
+[data-theme="light"] .train-car {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 35%, #0284C7 85%, #0369A1 100%);
+  border: 1px solid #94A3B8;
+  border-top: 1.5px solid #FFFFFF;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="light"] .coach-windows .window {
+  background: #0F172A;
+  border: 1px solid #38BDF8;
+  box-shadow: 0 0 6px rgba(2, 132, 199, 0.6);
+}
+
+[data-theme="light"] .locomotive-glass {
+  background: #0F172A;
+  border: 1px solid #38BDF8;
+  box-shadow: inset 0 0 4px rgba(56, 189, 248, 0.6);
+}
+
+[data-theme="light"] .coach-stripe-accent {
+  background: #F59E0B;
+  border-top: 1px solid #FEF3C7;
+}
+
+[data-theme="light"] .train-headlight-beam {
+  background: linear-gradient(90deg, rgba(2, 132, 199, 0.7) 0%, rgba(56, 189, 248, 0.3) 40%, transparent 100%);
+}
+
+[data-theme="light"] .train-wheels .wheel {
+  background: #1E293B;
+  border: 2px solid #64748B;
+}
+
+/* Leaflet Map overrides */
+.leaflet-container {
+  width: 100%;
+  height: 450px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  z-index: 1;
+}
+
+/* Responsive Navbar Drawer */
+@media (max-width: 768px) {
+  .nav-links-desktop {
+    display: none;
+  }
+}
+
+/* Hide number input spinners */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Print Styles for Real E-Ticket (Electronic Reservation Slip - ERS) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm 10mm;
+  }
+
+  body, html, #root, .app-container, .main-content {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide all unnecessary web chrome */
+  nav, footer, .navbar, .site-footer, .no-print, .toast-container, .modal-overlay {
+    display: none !important;
+  }
+
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  /* Real E-Ticket printable layout */
+  .e-ticket-card {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 2px solid #0f2b5c !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    padding: 12px !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    page-break-inside: avoid !important;
+    font-size: 10pt !important;
+  }
+
+  .e-ticket-card * {
+    color: #0f172a !important;
+  }
+
+  .e-ticket-card .ers-header-band {
+    background: #0f2b5c !important;
+    color: #ffffff !important;
+    border-radius: 3px !important;
+  }
+
+  .e-ticket-card .ers-header-band * {
+    color: #ffffff !important;
+  }
+
+  .e-ticket-card .ers-section-title {
+    background: #e2e8f0 !important;
+    color: #0f2b5c !important;
+    font-weight: 700 !important;
+    border: 1px solid #94a3b8 !important;
+  }
+
+  .e-ticket-card .ers-table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+    border: 1px solid #94a3b8 !important;
+  }
+
+  .e-ticket-card .ers-table th,
+  .e-ticket-card .ers-table td {
+    border: 1px solid #94a3b8 !important;
+    padding: 4px 6px !important;
+    font-size: 9pt !important;
+  }
+
+  .e-ticket-card .ers-table th {
+    background: #f1f5f9 !important;
+    font-weight: 700 !important;
+  }
+
+  .e-ticket-card .ers-pnr-box {
+    border: 2px solid #0f2b5c !important;
+    background: #f8fafc !important;
+  }
+
+  .e-ticket-card .ers-stamp {
+    border: 1.5px dashed #0f2b5c !important;
+    color: #0f2b5c !important;
+  }
+}
+
+/* Light Theme Component Overrides */
+[data-theme="light"] .gradient-text {
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] .btn-primary {
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.4);
+}
+
+[data-theme="light"] .btn-primary:hover {
+  background: #0284C7;
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .glass-card {
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .glass-card:hover {
+  border-color: #0284C7;
+}
+
+[data-theme="light"] .modal-overlay {
+  background: rgba(15, 23, 42, 0.6);
+}
+
+[data-theme="light"] .modal-content {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+}
+
+[data-theme="light"] .table-container {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+}
+
+[data-theme="light"] th {
+  background: #F8FAFC;
+  color: #0F172A;
+}
+
+[data-theme="light"] td {
+  border-bottom-color: #F1F5F9;
+  color: #334155;
+}
+
+[data-theme="light"] tr:hover {
+  background: #F8FAFC;
+}
+
+
